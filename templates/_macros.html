@@ -1,0 +1,10 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro avatar(person, extra='') %}<span class="avatar {{ extra }}">{% if person.avatar %}<img src="{{ url_for('community.avatar', artist_id=person.id) }}" alt="">{% else %}{{ person.username[0]|upper }}{% endif %}</span>{% endmacro %}
+{% macro track_card(track, liked, source='catalog') %}
+<article class="track-card"><div class="track-cover tone-{{ track.id % 4 }}" aria-hidden="true"><span>♫</span><small>SC / {{ '%03d'|format(track.id) }}</small></div><div class="track-body">
+<div class="track-heading"><div><h3>{{ track.name }}</h3><a class="muted artist-link" href="{{ url_for('community.artist', artist_id=track.user_id) }}">{{ track.author.username }}</a></div><form method="post" action="{{ url_for('music.like', track_id=track.id) }}" class="inline">{{ csrf() }}<input type="hidden" name="return_to" value="{{ source }}"><button type="submit" class="like {% if track.id in liked %}liked{% endif %}" aria-label="{% if track.id in liked %}Убрать из избранного{% else %}Добавить в избранное{% endif %}" aria-pressed="{{ 'true' if track.id in liked else 'false' }}">{{ '♥' if track.id in liked else '♡' }} <small>{{ track.likes|length }}</small></button></form></div>
+{% if track.genre %}<span class="tag">{{ track.genre }}</span>{% endif %}
+{% if track.description %}<p class="track-description">{{ track.description }}</p>{% endif %}
+<audio controls preload="none" src="{{ url_for('music.audio', track_id=track.id) }}" aria-label="Воспроизвести {{ track.name }}"></audio>
+</div></article>{% endmacro %}
+{% macro pagination(page, endpoint, args={}) %}{% if page.pages > 1 %}<nav class="pagination" aria-label="Страницы">{% if page.has_prev %}<a class="button secondary small" href="{{ url_for(endpoint, page=page.prev_num, **args) }}">← Назад</a>{% endif %}<span>{{ page.page }} / {{ page.pages }}</span>{% if page.has_next %}<a class="button secondary small" href="{{ url_for(endpoint, page=page.next_num, **args) }}">Далее →</a>{% endif %}</nav>{% endif %}{% endmacro %}
